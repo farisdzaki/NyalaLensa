@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Murup — IP Content Intelligence &amp; Analyzer</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">M</div>
+        <div>
+          <div class="brand-name">Murup Insights</div>
+          <div class="brand-sub">IP Growth &amp; Content Analyzer</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-tab="overview">
+          <span class="nav-icon">📊</span>
+          <span>Executive Overview</span>
+        </button>
+        <button class="nav-item" data-tab="matrix">
+          <span class="nav-icon">🎯</span>
+          <span>Content Matrix &amp; CSV</span>
+        </button>
+        <button class="nav-item" data-tab="retention">
+          <span class="nav-icon">📈</span>
+          <span>Video Retention Lab</span>
+          <span class="pill pill-new" id="retentionCountPill">0</span>
+        </button>
+        <button class="nav-item" data-tab="sentiment">
+          <span class="nav-icon">💬</span>
+          <span>Analisis Sentimen</span>
+        </button>
+        <button class="nav-item" data-tab="competitors">
+          <span class="nav-icon">🔭</span>
+          <span>Kanal Serupa</span>
+        </button>
+        <button class="nav-item" data-tab="brief">
+          <span class="nav-icon">📑</span>
+          <span>Executive Brief</span>
+        </button>
+        <div class="nav-divider"></div>
+        <button class="nav-item nav-ig" data-tab="instagram">
+          <span class="nav-icon">📸</span>
+          <span>Instagram Graph API</span>
+          <span class="pill pill-ig">Next</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="dataset-status" id="sidebarDatasetStatus">
+          Memuat data...
+        </div>
+        <button class="btn btn-primary btn-full" id="openUploadBtn">+ Upload CSV (YT / IG / TikTok)</button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="main">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="pageTitle">Executive Overview</h1>
+          <div class="ip-switcher" id="ipSwitcher"></div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost" id="btnLoadDemo" title="Muat ulang data simulasi 2 IP">🔄 Data Demo 2 IP</button>
+          <a class="btn btn-secondary" id="btnExportCsv" href="/api/export/videos.csv" download>⬇ Export CSV Analisis</a>
+          <a class="btn btn-primary" href="/api/export/executive-brief.md" download>📄 Unduh Brief (.md)</a>
+        </div>
+      </header>
+
+      <!-- Demo Banner -->
+      <div class="demo-banner hidden" id="demoBanner">
+        <div>
+          <strong>Mode Demo 2 IP Aktif</strong> — Anda sedang melihat simulasi 2 akun IP lengkap (YouTube Studio CSV, Sentimen Komentar, &amp; Benchmark Kompetitor) agar mudah dipresentasikan ke atasan. Klik <strong>"+ Upload CSV YouTube"</strong> untuk mengganti dengan data aktual perusahaan.
+        </div>
+        <button class="btn btn-sm btn-primary" id="bannerUploadBtn">Upload CSV Asli</button>
+      </div>
+
+      <!-- TAB 1: EXECUTIVE OVERVIEW -->
+      <section class="tab-panel active" id="tab-overview">
+        <!-- KPI Row -->
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <!-- 2-IP Head-to-Head Comparison -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Perbandingan Head-to-Head Portfolio IP</h2>
+              <p class="muted">Evaluasi kekuatan masing-masing IP berdasarkan volume views, retensi, daya sebar (shares), dan konversi subscriber.</p>
+            </div>
+          </div>
+          <div class="ip-compare-grid" id="ipCompareGrid"></div>
+        </div>
+
+        <!-- What Works vs What Doesn't -->
+        <div class="two-col">
+          <div class="card card-works">
+            <div class="card-header">
+              <div>
+                <span class="eyebrow eyebrow-green">WHAT WORKS</span>
+                <h2>Formula Pemenang (Scale &amp; Replikasi)</h2>
+              </div>
+            </div>
+            <div class="insight-list" id="whatWorksList"></div>
+          </div>
+
+          <div class="card card-doesnt">
+            <div class="card-header">
+              <div>
+                <span class="eyebrow eyebrow-red">WHAT DOESN'T WORK</span>
+                <h2>Kebocoran Performa &amp; Quick Wins</h2>
+              </div>
+            </div>
+            <div class="insight-list" id="whatDoesntList"></div>
+          </div>
+        </div>
+
+        <!-- Quadrant Scatter Plot + Action Plan -->
+        <div class="two-col two-col-wide">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Matriks Diagnosis: CTR (Packaging) vs Retensi (Isi Konten)</h2>
+                <p class="muted">Arahkan kursor ke titik video untuk melihat detail outlier &amp; rekomendasi aksi. Garis putus-putus adalah median portfolio.</p>
+              </div>
+              <div class="legend" id="quadrantLegend">
+                <span class="leg-item"><i class="dot dot-scale"></i>Scale Winner</span>
+                <span class="leg-item"><i class="dot dot-repackage"></i>Repackage Gem</span>
+                <span class="leg-item"><i class="dot dot-fix"></i>Fix Retention</span>
+                <span class="leg-item"><i class="dot dot-stop"></i>Rethink / Stop</span>
+              </div>
+            </div>
+            <div class="chart-wrap" id="scatterContainer"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Prioritas Rencana Aksi (Playbook)</h2>
+                <p class="muted">Langkah tercepat meningkatkan pertumbuhan IP minggu ini.</p>
+              </div>
+            </div>
+            <div class="action-plan-list" id="actionPlanList"></div>
+          </div>
+        </div>
+
+        <!-- Hook Pattern Lift & Duration Sweet Spot -->
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Pola Hook &amp; Judul Paling Efektif</h2>
+                <p class="muted">Perbandingan rata-rata Outlier Score judul yang memakai pola hook tertentu vs video lain.</p>
+              </div>
+            </div>
+            <div class="bar-list" id="hookPatternList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Sweet Spot Format &amp; Durasi Video</h2>
+                <p class="muted">Performa rata-rata berdasarkan kategori panjang video (Shorts, Short, Mid-Form, Long-Form).</p>
+              </div>
+            </div>
+            <div class="bar-list" id="durationList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CONTENT MATRIX & CSV -->
+      <section class="tab-panel" id="tab-matrix">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Matriks Lengkap Konten &amp; Diagnosis Per Video</h2>
+              <p class="muted">Setiap video dihitung Outlier Score-nya terhadap median masing-masing IP agar perbandingan adil.</p>
+            </div>
+            <div class="toolbar">
+              <input type="text" id="matrixSearch" class="input" placeholder="Cari judul video..." />
+              <select id="matrixSortBy" class="select">
+                <option value="date_asc">Urutkan: Kronologis (Terlama → Terbaru)</option>
+                <option value="date_desc">Urutkan: Tanggal Terbaru</option>
+                <option value="outlier_desc">Urutkan: Outlier Tertinggi</option>
+                <option value="views_desc">Urutkan: Views Tertinggi</option>
+                <option value="retention_desc">Urutkan: Retensi Tertinggi</option>
+                <option value="shares_desc">Urutkan: Shares Tertinggi</option>
+              </select>
+              <select id="matrixQuadrantFilter" class="select">
+                <option value="ALL">Semua Kuadran</option>
+                <option value="Scale Winner">Scale Winner</option>
+                <option value="Steady Core">Steady Core</option>
+                <option value="Audit Needed">Audit Needed</option>
+                <option value="Repackage Gem">Repackage Gem</option>
+                <option value="Fix Retention">Fix Retention</option>
+                <option value="Rethink / Stop">Rethink / Stop</option>
+              </select>
+              <a class="btn btn-secondary" href="/api/export/videos.csv" download>⬇ Export Enriched CSV</a>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="videosTable">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Konten &amp; IP</th>
+                  <th>Outlier</th>
+                  <th>Status Diagnosis</th>
+                  <th class="num">Views</th>
+                  <th class="num">Impressions</th>
+                  <th class="num">CTR</th>
+                  <th class="num">Retensi</th>
+                  <th class="num">Shares (/1K)</th>
+                  <th class="num">Saves</th>
+                  <th>Rekomendasi Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="videosTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2B: VIDEO RETENTION LAB -->
+      <section class="tab-panel" id="tab-retention">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Upload Folder Retention Data (Banyak Subfolder Sekaligus)</h2>
+              <p class="muted">Pilih 1 folder induk yang berisi banyak folder video (berisi <code>All.csv</code>, <code>Organic.csv</code>, <code>Detailed activity.csv</code>, <code>Subscribers...csv</code>, dll) — semuanya dibaca otomatis.</p>
+            </div>
+            <div class="row-actions">
+              <button class="btn btn-secondary" id="btnScanLocalRetention">⚡ Scan data/RETENTION DATA</button>
+              <a class="btn btn-primary" href="/api/export/retention.csv" download>⬇ Export CSV Retensi</a>
+            </div>
+          </div>
+
+          <div class="ret-upload-grid">
+            <div>
+              <label class="label">Nama IP / Program untuk Folder Ini</label>
+              <input type="text" id="retIpName" class="input" value="Hudocs" placeholder="Mis. Hudocs / IP Utama" />
+            </div>
+            <div>
+              <label class="label">Pilih Folder Induk (Otomatis Baca Semua Subfolder)</label>
+              <div class="folder-picker-wrap">
+                <input type="file" id="retFolderInput" webkitdirectory directory multiple />
+                <span id="retFolderLabel">📂 Klik untuk memilih folder berisi subfolder retensi...</span>
+              </div>
+            </div>
+            <div class="align-end">
+              <button class="btn btn-primary btn-full" id="btnUploadRetFolder">Upload &amp; Analisis Folder</button>
+            </div>
+          </div>
+          <label class="checkbox-row" style="margin-top:10px">
+            <input type="checkbox" id="retMergeCheck" />
+            <span>Gabungkan dengan data retensi yang sudah ada (centang jika ingin menggabung folder IP 1 + IP 2)</span>
+          </label>
+          <div class="form-msg" id="retUploadMsg"></div>
+        </div>
+
+        <!-- Retention KPIs -->
+        <div class="kpi-grid" id="retKpiGrid"></div>
+
+        <!-- Interactive Retention Curve Visualizer -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Kurva Retensi Interaktif &amp; Deteksi Titik Drop-Off</h2>
+              <p class="muted">Arahkan kursor di sepanjang kurva (0%–99%) untuk melihat persentase penonton bertahan, perbandingan YouTube, &amp; jumlah penonton berhenti.</p>
+            </div>
+            <div class="toolbar">
+              <select id="retVideoSelect" class="select" style="width:300px"></select>
+              <select id="retModeSelect" class="select" style="width:230px">
+                <option value="benchmark">Video vs Rata-rata &amp; Top Winner</option>
+                <option value="subscribers">Subscribed vs Non-Subscribed</option>
+                <option value="new_returning">New Viewers vs Returning Viewers</option>
+                <option value="dropoff">Kurva + Grafik Berhenti Menonton</option>
+              </select>
+            </div>
+          </div>
+          <div class="ret-selected-meta" id="retSelectedMeta"></div>
+          <div class="chart-wrap" id="retCurveContainer"></div>
+        </div>
+
+        <!-- Retention What Works vs What Doesn't + Drop Zones -->
+        <div class="two-col">
+          <div class="card card-works">
+            <div class="card-header">
+              <div>
+                <span class="eyebrow eyebrow-green">RETENTION WINNERS</span>
+                <h2>Pola Retensi yang Berhasil</h2>
+              </div>
+            </div>
+            <div class="insight-list" id="retWorksList"></div>
+          </div>
+
+          <div class="card card-doesnt">
+            <div class="card-header">
+              <div>
+                <span class="eyebrow eyebrow-red">RETENTION LEAKS</span>
+                <h2>Pola Drop-Off &amp; Area Perbaikan</h2>
+              </div>
+            </div>
+            <div class="insight-list" id="retDoesntList"></div>
+          </div>
+        </div>
+
+        <!-- Common Drop Zones -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Peta Zona Kehilangan Penonton (Rata-rata Seluruh Video)</h2>
+              <p class="muted">Menunjukkan segmen durasi mana yang paling banyak menyebabkan penurunan retensi di seluruh episode.</p>
+            </div>
+          </div>
+          <div class="bar-list" id="retDropZonesList"></div>
+        </div>
+
+        <!-- Retention Leaderboard Table -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Peringkat Retensi Seluruh Video (Klik Baris untuk Lihat Kurva)</h2>
+              <p class="muted">Diurutkan dari rata-rata retensi tertinggi. Termasuk perbandingan Subscribed vs Non-Subscribed dan titik drop terdalam.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Judul Video &amp; IP</th>
+                  <th>Diagnosis Retensi</th>
+                  <th class="num">Est. Starts</th>
+                  <th class="num">Avg Ret</th>
+                  <th class="num">Hook @10%</th>
+                  <th class="num">Mid @50%</th>
+                  <th class="num">End @95%</th>
+                  <th class="num">vs YouTube</th>
+                  <th class="num">Drop Terbesar</th>
+                  <th class="num">Sub / Non-Sub</th>
+                </tr>
+              </thead>
+              <tbody id="retTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SENTIMENT ANALYSIS -->
+      <section class="tab-panel" id="tab-sentiment">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Tarik Komentar via YouTube API (Opsional)</h2>
+                <p class="muted">Cukup pakai YouTube Data API Key (tanpa OAuth). Otomatis menarik komentar dari Video ID di CSV Anda.</p>
+              </div>
+            </div>
+            <div class="form-stack">
+              <label class="label">YouTube Data API v3 Key</label>
+              <input type="password" id="ytApiKeySentiment" class="input" placeholder="AIzaSy..." />
+              <div class="row-actions">
+                <button class="btn btn-primary" id="btnFetchYtComments">🔍 Tarik Komentar Otomatis</button>
+                <button class="btn btn-ghost" id="btnLoadSampleComments">Muat Sample Komentar</button>
+              </div>
+              <div class="form-msg" id="sentimentApiMsg"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Atau Tempel Komentar Manual</h2>
+                <p class="muted">1 baris = 1 komentar. Cocok untuk uji cepat sentimen &amp; deteksi permintaan fans (ID &amp; EN).</p>
+              </div>
+            </div>
+            <div class="form-stack">
+              <textarea id="manualCommentsInput" class="textarea" rows="3" placeholder="Sumpah keren banget, lanjut part 2 dong!&#10;Audionya agak kecil di menit ke-3 tapi isinya daging."></textarea>
+              <div class="row-actions">
+                <button class="btn btn-secondary" id="btnAnalyzeManualComments">Analisis Komentar Ini</button>
+                <a class="btn btn-ghost" href="/api/export/sentiment.csv" download>⬇ Export CSV Sentimen</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Ringkasan Sentimen &amp; Suara Audiens</h2>
+              <p class="muted" id="sentimentSubtitle">Ringkasan sentimen Positif, Netral, Negatif serta deteksi otomatis ide sekuel &amp; keluhan teknis.</p>
+            </div>
+            <div class="kpi-pill" id="netSentimentBadge">Net Sentiment: —</div>
+          </div>
+
+          <div class="sentiment-bar-wrap" id="sentimentBarWrap"></div>
+          <ul class="bullet-list" id="sentimentBullets"></ul>
+
+          <div class="keyword-cloud" id="keywordCloud"></div>
+
+          <div class="two-col mt-16">
+            <div class="subcard subcard-green">
+              <h3>💡 Permintaan Konten &amp; Ide Sekuel dari Fans</h3>
+              <div id="audienceRequestsList" class="comment-feed"></div>
+            </div>
+            <div class="subcard subcard-red">
+              <h3>⚠️ Keluhan Teknis &amp; Pain Points</h3>
+              <div id="painPointsList" class="comment-feed"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: COMPETITOR / SIMILAR CHANNELS -->
+      <section class="tab-panel" id="tab-competitors">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Radar Kanal Serupa &amp; Pencari Video Outlier Kompetitor</h2>
+              <p class="muted">Temukan video dari kanal sejenis yang tembus 2x–6x di atas median mereka sendiri untuk inspirasi hook &amp; format IP.</p>
+            </div>
+            <div class="row-actions">
+              <button class="btn btn-ghost" id="btnLoadSampleComp">Muat Demo Kompetitor</button>
+              <a class="btn btn-secondary" href="/api/export/competitors.csv" download>⬇ Export CSV Kompetitor</a>
+            </div>
+          </div>
+
+          <div class="comp-form-grid">
+            <div>
+              <label class="label">YouTube Data API v3 Key</label>
+              <input type="password" id="ytApiKeyComp" class="input" placeholder="AIzaSy... (tanpa OAuth)" />
+            </div>
+            <div>
+              <label class="label">Daftar Kanal Serupa (@handle, URL, atau Channel ID — pisahkan baris/koma)</label>
+              <input type="text" id="compChannelsInput" class="input" placeholder="@kanalserupa1, https://youtube.com/@kanalserupa2" />
+            </div>
+            <div class="align-end">
+              <button class="btn btn-primary btn-full" id="btnScanCompetitors">🔭 Scan Outlier Kompetitor</button>
+            </div>
+          </div>
+          <div class="form-msg" id="compApiMsg"></div>
+        </div>
+
+        <div class="ip-compare-grid" id="compChannelCards"></div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Top Video Outlier di Kanal Serupa</h2>
+                <p class="muted">Diurutkan berdasarkan Outlier Score (Views / Median kanal tersebut).</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Kanal &amp; Judul Video</th>
+                    <th>Outlier</th>
+                    <th class="num">Views</th>
+                    <th class="num">Eng %</th>
+                    <th>Format</th>
+                  </tr>
+                </thead>
+                <tbody id="compOutliersBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Pola Hook Pemenang di Niche Serupa</h2>
+                <p class="muted">Pola judul yang paling sering muncul pada video viral kompetitor.</p>
+              </div>
+            </div>
+            <div class="bar-list" id="compHooksList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: EXECUTIVE BRIEF -->
+      <section class="tab-panel" id="tab-brief">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Generator Executive Brief (Siap Presentasi ke Atasan)</h2>
+              <p class="muted">Hasilkan rangkuman strategi "What Works, What Doesn't &amp; Next 5 Ideas" secara lokal atau dengan Gemini / OpenAI API.</p>
+            </div>
+            <div class="row-actions">
+              <button class="btn btn-secondary" id="btnLocalBrief">⚡ Buat Brief Lokal (Gratis)</button>
+              <a class="btn btn-ghost" href="/api/export/executive-brief.md" download>⬇ Unduh .md</a>
+              <button class="btn btn-ghost" id="btnPrintBrief">🖨 Cetak / Save PDF</button>
+            </div>
+          </div>
+
+          <div class="ai-bar">
+            <select id="aiProvider" class="select">
+              <option value="gemini">Google Gemini API (gemini-2.5-flash)</option>
+              <option value="openai">OpenAI API (gpt-4o-mini)</option>
+            </select>
+            <input type="password" id="aiApiKey" class="input" placeholder="Opsional: Masukkan Gemini / OpenAI API Key untuk sintesis AI mendalam..." />
+            <button class="btn btn-primary" id="btnGenerateAiBrief">✨ Sintesis dengan AI</button>
+          </div>
+          <div class="form-msg" id="aiBriefMsg"></div>
+
+          <div class="brief-output" id="briefOutput">
+            <p class="muted">Klik <strong>"Buat Brief Lokal"</strong> atau <strong>"Sintesis dengan AI"</strong> untuk menghasilkan laporan presentasi siap kirim.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: INSTAGRAM READY ROADMAP -->
+      <section class="tab-panel" id="tab-instagram">
+        <div class="card ig-hero">
+          <span class="eyebrow eyebrow-ig">FASE 2 — SIAP INTEGRASI</span>
+          <h2>Konektor Instagram Graph API (2 Akun IP + Business Discovery)</h2>
+          <p class="muted">
+            Seluruh mesin analisis <strong>Outlier Score, What Works vs What Doesn't, Sentimen Komentar, dan Export CSV</strong> yang Anda lihat di YouTube sudah dirancang <em>platform-agnostic</em>. Begitu akses Meta for Developers disetujui, modul Instagram akan langsung mengisi dashboard yang sama.
+          </p>
+
+          <div class="ig-metrics-grid">
+            <div class="ig-metric-card">
+              <div class="ig-metric-title">Metrik Akun IP Sendiri</div>
+              <ul>
+                <li><strong>Views &amp; Reach</strong> (Reels, Carousel, Feed)</li>
+                <li><strong>Saves &amp; Save Rate / 1K Views</strong> (sinyal nilai konten)</li>
+                <li><strong>Shares &amp; Share Rate / 1K Views</strong> (mesin viralitas)</li>
+                <li><strong>Avg Watch Time &amp; Total Watch Time</strong> (Retensi Reels)</li>
+                <li><strong>Komentar Otomatis</strong> masuk ke Mesin Sentimen</li>
+              </ul>
+            </div>
+            <div class="ig-metric-card">
+              <div class="ig-metric-title">Benchmark Kanal Serupa (Resmi)</div>
+              <ul>
+                <li>Memakai <strong>Meta Business Discovery API</strong> (100% legal)</li>
+                <li>Pantau akun Business/Creator kompetitor via username</li>
+                <li>Hitung <strong>Outlier Likes &amp; Comments</strong> kompetitor</li>
+                <li>Identifikasi pola caption, hook, dan frekuensi posting</li>
+                <li>Export gabungan YouTube + Instagram dalam 1 CSV</li>
+              </ul>
+            </div>
+            <div class="ig-metric-card">
+              <div class="ig-metric-title">Checklist Persetujuan Atasan &amp; Meta</div>
+              <ol>
+                <li>Pastikan 2 akun IP Instagram bertipe <strong>Business/Creator</strong> &amp; terhubung ke Facebook Page.</li>
+                <li>Buat App tipe <strong>Business</strong> di <em>developers.facebook.com</em>.</li>
+                <li>Aktifkan izin <code>instagram_basic</code>, <code>instagram_manage_insights</code>, <code>instagram_manage_comments</code>.</li>
+                <li>Generate <strong>Long-Lived Token</strong> → masukkan ke Murup!</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Upload CSV Modal -->
+  <div class="modal-backdrop hidden" id="uploadModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2>Upload CSV Analitik (YouTube / Instagram / TikTok)</h2>
+          <p class="muted">Mendukung <code>Table data.csv</code> YouTube Studio (EN/ID) maupun CSV scrape manual Instagram &amp; TikTok (<code>Subjek Konten</code>, <code>Tanggal Upload</code>, <code>Views</code>, <code>Likes</code>, <code>Repost</code>, <code>Share</code>, <code>Follows</code>). Baris kosong &amp; data di luar periode dibersihkan otomatis.</p>
+        </div>
+        <button class="icon-btn" id="closeUploadModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-stack">
+          <div class="two-col" style="gap:10px;margin-bottom:0">
+            <div>
+              <label class="label">Nama Akun IP</label>
+              <input type="text" id="uploadIpName" class="input" placeholder="Contoh: Nyala Lensa (Instagram)" value="Nyala Lensa (Instagram)" />
+            </div>
+            <div>
+              <label class="label">Platform</label>
+              <select id="uploadPlatform" class="input">
+                <option value="YouTube">YouTube</option>
+                <option value="Instagram">Instagram</option>
+                <option value="TikTok">TikTok</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="two-col" style="gap:10px;margin-bottom:0">
+            <div>
+              <label class="label">Cut-Off Date (Opsional)</label>
+              <input type="date" id="uploadCutoffDate" class="input" placeholder="2026-12-19" />
+            </div>
+            <div>
+              <label class="label">Filter Rentang Hari (Opsional)</label>
+              <input type="number" id="uploadWindowDays" class="input" placeholder="Contoh: 60" min="1" max="3650" />
+            </div>
+          </div>
+
+          <label class="label">Pilih File CSV</label>
+          <div class="dropzone" id="csvDropzone">
+            <input type="file" id="csvFileInput" accept=".csv,text/csv" />
+            <div id="dropzoneLabel">📂 Klik atau seret file <strong>.csv</strong> ke sini</div>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="replaceDemoCheck" checked />
+            <span>Ganti data demo jika saat ini masih dalam mode demo (data IP asli yang sudah ada otomatis tetap tersimpan)</span>
+          </label>
+
+          <div class="form-msg" id="uploadMsg"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="btnClearAllData">Kosongkan Semua Data</button>
+        <div class="row-actions">
+          <button class="btn btn-ghost" id="cancelUploadBtn">Batal</button>
+          <button class="btn btn-primary" id="confirmUploadBtn">Bersihkan &amp; Analisis CSV</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tooltip for Scatter Chart -->
+  <div class="chart-tooltip hidden" id="chartTooltip"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
