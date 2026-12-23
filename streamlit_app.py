@@ -316,6 +316,49 @@ def main() -> None:
         st.markdown("### 📊 Murup Insights")
         st.caption("IP Growth & Content Intelligence")
 
+        # 1-Click Workspace Snapshot Import/Export (loads ALL IPs + Retention + Sentiment + Competitors at once!)
+        with st.expander("📦 Muat / Simpan Snapshot Data (.json)", expanded=st.session_state.get("is_demo", False)):
+            st.caption("Unggah file `data/workspace_state.json` dari laptop untuk langsung memuat seluruh data **HuDocs & Nyala Lensa** (CSV + Retensi + Sentimen + Kompetitor) sekaligus dalam 1 klik.")
+            snap_file = st.file_uploader("Upload workspace_state.json", type=["json"], key="snap_json_uploader")
+            if st.button("📥 Muat Semua Data dari Snapshot", type="primary", use_container_width=True):
+                if snap_file is None:
+                    st.warning("Pilih file `workspace_state.json` terlebih dahulu.")
+                else:
+                    try:
+                        saved = json.loads(snap_file.getvalue().decode("utf-8"))
+                        st.session_state["is_demo"] = bool(saved.get("is_demo", False))
+                        st.session_state["datasets"] = saved.get("datasets", {})
+                        st.session_state["raw_comments"] = saved.get("raw_comments", [])
+                        st.session_state["competitors"] = saved.get("competitors", {})
+                        st.session_state["retention_records"] = saved.get("retention_records", [])
+                        last_ai = saved.get("last_ai_brief") or {}
+                        st.session_state["last_brief_md"] = last_ai.get("report_markdown", "")
+                        st.session_state["last_brief_meta"] = last_ai.get("provider", "")
+                        st.success("Seluruh data snapshot berhasil dimuat!")
+                        st.rerun()
+                    except Exception as exc:
+                        st.error(f"Gagal membaca JSON snapshot: {exc}")
+
+            snap_export = json.dumps(
+                {
+                    "is_demo": st.session_state.get("is_demo", False),
+                    "datasets": st.session_state.get("datasets", {}),
+                    "raw_comments": st.session_state.get("raw_comments", []),
+                    "competitors": st.session_state.get("competitors", {}),
+                    "retention_records": st.session_state.get("retention_records", []),
+                    "updated_at": datetime.now().isoformat(timespec="seconds"),
+                },
+                ensure_ascii=False,
+                indent=2,
+            ).encode("utf-8")
+            st.download_button(
+                "💾 Unduh Snapshot Saat Ini (.json)",
+                data=snap_export,
+                file_name="workspace_state.json",
+                mime="application/json",
+                use_container_width=True,
+            )
+
         # Dataset Upload Panel
         with st.expander("➕ Upload CSV (YouTube / IG / TikTok)", expanded=False):
             up_ip = st.text_input("Nama Akun IP", value="HuDocs", key="up_ip_name")
@@ -460,8 +503,10 @@ def main() -> None:
             )
 
     if st.session_state.get("is_demo"):
-        st.info(
-            "**Mode Demo 2 IP Aktif** — Anda sedang melihat simulasi 2 akun IP agar langsung terlihat dampaknya saat presentasi ke atasan. Buka menu **➕ Upload CSV** di sidebar kiri untuk memasukkan data aktual (YouTube Studio, Instagram, atau TikTok)."
+        st.warning(
+            "**Ini adalah Data Simulasi/Demo** — Data asli **HuDocs & Nyala Lensa** tidak ikut di-push ke GitHub demi privasi perusahaan. "
+            "Untuk langsung memuat seluruh data asli yang sudah dikumpulkan kemarin (49 video HuDocs, 10 IG & 10 TikTok Nyala Lensa, 11 kurva retensi, 69 komentar, & kompetitor), "
+            "klik **📦 Muat / Simpan Snapshot Data (.json)** di sidebar kiri lalu unggah file `data/workspace_state.json` dari laptop Anda."
         )
 
     # ── MAIN TABS ──────────────────────────────────────────────────────────────
